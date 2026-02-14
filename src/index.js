@@ -1,8 +1,10 @@
 
 import express from "express";
 import productsRouter from "./routes/products.routes.js";
+import ordersRouter from "./routes/orders.routes.js";
 import dotenv from "dotenv";
 import { connectRedis } from "./redis/index.js";
+import { connectProducer } from "./kafka/index.js";
 
 dotenv.config();
 
@@ -16,12 +18,14 @@ app.get("/health", (_, res) => {
 });
 
 app.use("/api/products", productsRouter);
+app.use("/api/orders", ordersRouter);
+
 
 async function startServer() {
     await connectRedis();
-    app.listen(PORT, () => {
-        console.log(`Server running on http://localhost:${PORT}`);
-    });
+    await connectProducer();
+    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+
 }
 
 startServer().catch((err) => {
